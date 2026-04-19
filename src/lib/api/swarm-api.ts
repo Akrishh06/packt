@@ -11,15 +11,13 @@ import type {
  */
 const NGROK_SKIP_HEADER = "ngrok-skip-browser-warning"
 
-function swarmHeaders(includeJson = true): HeadersInit {
-  const h: Record<string, string> = {
+/** Every Swarm fetch (GET/POST) — ngrok requires skip header or it returns HTML interstitial. */
+function swarmHeaders(): HeadersInit {
+  return {
     Accept: "application/json",
+    "Content-Type": "application/json",
     [NGROK_SKIP_HEADER]: "true",
   }
-  if (includeJson) {
-    h["Content-Type"] = "application/json"
-  }
-  return h
 }
 
 /** Swarm analyze can take 15–25s+; abort after this so the UI doesn’t hang forever. */
@@ -52,7 +50,7 @@ export async function fetchSwarmHealth(): Promise<SwarmHealthResponse> {
   if (!base) throw new Error("Swarm API URL is not configured (VITE_SWARM_API_URL)")
   const res = await fetch(`${base}/health`, {
     method: "GET",
-    headers: swarmHeaders(false),
+    headers: swarmHeaders(),
   })
   const text = await res.text()
   if (!res.ok) throw errorFromResponse(res, text)
@@ -65,7 +63,7 @@ export async function fetchSwarmPersonas(): Promise<SwarmPersonasResponse> {
   if (!base) throw new Error("Swarm API URL is not configured (VITE_SWARM_API_URL)")
   const res = await fetch(`${base}/personas`, {
     method: "GET",
-    headers: swarmHeaders(false),
+    headers: swarmHeaders(),
   })
   const text = await res.text()
   if (!res.ok) throw errorFromResponse(res, text)
@@ -92,7 +90,7 @@ export async function analyzeVideo(
     method: "POST",
     mode: "cors",
     credentials: "omit",
-    headers: swarmHeaders(true),
+    headers: swarmHeaders(),
     body: JSON.stringify({ youtube_url: youtubeUrl.trim() }),
     signal: options?.signal,
   })
