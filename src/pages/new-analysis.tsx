@@ -25,6 +25,7 @@ import {
   getMainEngineBaseUrl,
 } from "@/lib/api/main-engine-api"
 import type { MainEngineAnalyzeResponse } from "@/lib/api/main-engine-types"
+import { SWARM_ANALYZE_TIMEOUT_MS, fetchSwarmHealth } from "@/lib/api/swarm-api"
 import { getPacktApiBaseUrl, submitAnalysis } from "@/lib/api/submit-analysis"
 import type { SwarmAnalyzeResponse } from "@/lib/api/swarm-types"
 
@@ -105,7 +106,11 @@ export function NewAnalysisPage() {
       setStep((s) => (s < 3 ? s + 1 : s))
     }, 750)
 
+    let swarmTimeoutId: ReturnType<typeof setTimeout> | undefined
     try {
+      if (swarmOn) {
+        void fetchSwarmHealth().catch(() => {})
+      }
       if (engineOn) {
         void fetchMainEngineHealth().catch(() => {})
       }
@@ -114,15 +119,20 @@ export function NewAnalysisPage() {
       const promises: Promise<unknown>[] = []
 
       if (swarmOn) {
+        const swarmAbort = new AbortController()
+        swarmTimeoutId = window.setTimeout(() => swarmAbort.abort(), SWARM_ANALYZE_TIMEOUT_MS)
         labels.push("swarm")
         promises.push(
-          submitAnalysis({
-            youtubeUrl: trimmed,
-            niche,
-            audience,
-            tone,
-            outcome,
-          })
+          submitAnalysis(
+            {
+              youtubeUrl: trimmed,
+              niche,
+              audience,
+              tone,
+              outcome,
+            },
+            { signal: swarmAbort.signal }
+          )
         )
       }
       if (engineOn) {
@@ -184,6 +194,7 @@ export function NewAnalysisPage() {
       setStep(0)
       setLoading(false)
     } finally {
+      if (swarmTimeoutId) window.clearTimeout(swarmTimeoutId)
       if (progressRef.current) {
         window.clearInterval(progressRef.current)
         progressRef.current = null
@@ -212,13 +223,25 @@ export function NewAnalysisPage() {
         </p>
       ) : (
         <div className="space-y-2 rounded-xl border border-primary/25 bg-primary/5 px-4 py-3 text-xs text-muted-foreground">
+          {liveApis && !swarmOn ? (
+            <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-amber-100/95">
+              <span className="font-medium text-amber-50">Swarm is off in this build.</span>{" "}
+              <code className="rounded bg-muted/80 px-1 py-0.5 font-mono text-[11px] text-foreground">
+                VITE_SWARM_API_URL
+              </code>{" "}
+              is unset, so the dashboard will not{" "}
+              <code className="rounded bg-muted/80 px-1 py-0.5 font-mono text-[11px]">POST /analyze</code>{" "}
+              to your Swarm backend. Set it and rebuild (Vite bakes env at build time).
+            </p>
+          ) : null}
           {swarmOn ? (
             <p>
               <span className="font-medium text-foreground">Swarm API.</span> POST{" "}
               <code className="rounded bg-muted px-1 py-0.5 font-mono text-[11px]">
                 {getPacktApiBaseUrl()}/analyze
               </code>{" "}
-              with <code className="rounded bg-muted px-1 py-0.5 font-mono text-[11px]">youtube_url</code>.
+              with <code className="rounded bg-muted px-1 py-0.5 font-mono text-[11px]">youtube_url</code>{" "}
+              (sent when you click Analyze video).
             </p>
           ) : null}
           {engineOn ? (

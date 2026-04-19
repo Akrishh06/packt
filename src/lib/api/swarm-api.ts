@@ -13,6 +13,7 @@ const NGROK_SKIP_HEADER = "ngrok-skip-browser-warning"
 
 function swarmHeaders(includeJson = true): HeadersInit {
   const h: Record<string, string> = {
+    Accept: "application/json",
     [NGROK_SKIP_HEADER]: "true",
   }
   if (includeJson) {
@@ -20,6 +21,9 @@ function swarmHeaders(includeJson = true): HeadersInit {
   }
   return h
 }
+
+/** Swarm analyze can take 15–25s+; abort after this so the UI doesn’t hang forever. */
+export const SWARM_ANALYZE_TIMEOUT_MS = 180_000
 
 function errorFromResponse(res: Response, text: string): Error {
   try {
@@ -68,18 +72,29 @@ export async function fetchSwarmPersonas(): Promise<SwarmPersonasResponse> {
   return JSON.parse(text) as SwarmPersonasResponse
 }
 
+export type AnalyzeVideoOptions = {
+  /** Pass to cancel the request (e.g. timeout via AbortController). */
+  signal?: AbortSignal
+}
+
 /**
  * `POST /analyze` — body `{ youtube_url: string }` per Swarm contract.
  * Latency ~15–25s; all requests include the ngrok skip header when using ngrok.
  */
-export async function analyzeVideo(youtubeUrl: string): Promise<SwarmAnalyzeResponse> {
+export async function analyzeVideo(
+  youtubeUrl: string,
+  options?: AnalyzeVideoOptions
+): Promise<SwarmAnalyzeResponse> {
   const base = getSwarmBaseUrl()
   if (!base) throw new Error("Swarm API URL is not configured (VITE_SWARM_API_URL)")
 
   const res = await fetch(`${base}/analyze`, {
     method: "POST",
+    mode: "cors",
+    credentials: "omit",
     headers: swarmHeaders(true),
-    body: JSON.stringify({ youtube_url: youtubeUrl }),
+    body: JSON.stringify({ youtube_url: youtubeUrl.trim() }),
+    signal: options?.signal,
   })
 
   const text = await res.text()

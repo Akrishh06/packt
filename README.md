@@ -1,4 +1,15 @@
-# React + TypeScript + Vite
+# Packt
+
+YouTube analysis dashboard: **Swarm** (`POST /analyze` with `youtube_url`) and **Main Engine** APIs. Configure backends via env — see `.env.example`.
+
+- **`VITE_SWARM_API_URL`** — Required for Swarm. If missing, the UI never calls `POST /analyze` (only GETs like `/health` from Settings won’t prove analyze works). **Vite inlines env at build time** — set this in Netlify/Vercel and redeploy.
+- **`VITE_MAIN_ENGINE_API_URL`** / **`VITE_MAIN_ENGINE_DISABLED`** — Optional Main Engine overrides.
+
+On load, the app prefetches Swarm `GET /health` and `GET /personas`. Clicking **Analyze video** runs **`POST /analyze`** when `VITE_SWARM_API_URL` is set.
+
+---
+
+## React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 

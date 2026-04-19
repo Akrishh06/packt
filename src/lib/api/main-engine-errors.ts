@@ -16,6 +16,12 @@ function isLikelyBrowserNetworkFailure(message: string): boolean {
  * Network: browser never got a response. Engine-only: yt-dlp / YouTube issues.
  */
 export function humanizeApiAnalysisError(raw: string, kind: "swarm" | "engine"): string {
+  const m = raw.toLowerCase()
+  if (m.includes("abort") || m.includes("aborted")) {
+    return kind === "swarm"
+      ? "Swarm analyze stopped (timeout after several minutes or cancelled). Keep ngrok/backend running; POST /analyze needs a live server."
+      : "Request was cancelled or timed out."
+  }
   if (isLikelyBrowserNetworkFailure(raw)) {
     return "No response from the server (offline, VPN/firewall, ad/tracker blocker, or unreachable host). Try Settings → API status, disable blockers for this site, wait ~30s after a Render cold start, then retry."
   }

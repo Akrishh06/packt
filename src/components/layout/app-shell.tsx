@@ -7,6 +7,7 @@ import { Sheet, SheetContent } from "@/components/ui/sheet"
 import { TooltipProvider } from "@/components/ui/tooltip"
 
 import { AnimatedOutlet } from "@/components/dashboard/animated-outlet"
+import { SwarmBackendWarmup } from "@/components/swarm-backend-warmup"
 import { Header } from "./header"
 import { Sidebar } from "./sidebar"
 
@@ -15,6 +16,7 @@ export function AppShell() {
 
   return (
     <TooltipProvider delay={200}>
+      <SwarmBackendWarmup />
       <div className="flex min-h-screen bg-background">
         <div className="hidden lg:fixed lg:inset-y-0 lg:z-40 lg:flex lg:w-56 lg:flex-col">
           <Sidebar />
