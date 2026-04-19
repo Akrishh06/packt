@@ -1,95 +1,57 @@
 @import "@fontsource-variable/inter";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* Packt: dark-first premium palette — HSL triples for Tailwind semantic colors */
 @layer base {
   :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --destructive-foreground: 210 20% 98%;
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --radius: 0.625rem;
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
+    --background: 220 16% 5%;
+    --foreground: 40 12% 96%;
+    --card: 220 14% 8%;
+    --card-foreground: 40 12% 96%;
+    --popover: 220 14% 8%;
+    --popover-foreground: 40 12% 96%;
+    --primary: 168 38% 42%;
+    --primary-foreground: 210 25% 98%;
+    --secondary: 220 12% 14%;
+    --secondary-foreground: 40 12% 96%;
+    --muted: 220 10% 16%;
+    --muted-foreground: 220 8% 55%;
+    --accent: 210 42% 48%;
+    --accent-foreground: 210 25% 98%;
+    --destructive: 0 55% 42%;
+    --destructive-foreground: 210 25% 98%;
+    --border: 220 10% 16%;
+    --input: 220 10% 16%;
+    --ring: 168 38% 42%;
+    --radius: 0.75rem;
+    --chart-1: 168 38% 48%;
+    --chart-2: 210 42% 52%;
+    --chart-3: 220 12% 58%;
+    --chart-4: 40 14% 62%;
+    --chart-5: 265 22% 58%;
+    --sidebar: 220 16% 6%;
+    --sidebar-foreground: 40 12% 96%;
+    --sidebar-primary: 168 38% 42%;
+    --sidebar-primary-foreground: 210 25% 98%;
+    --sidebar-accent: 220 12% 12%;
+    --sidebar-accent-foreground: 40 12% 96%;
+    --sidebar-border: 220 10% 14%;
+    --sidebar-ring: 168 38% 42%;
   }
 
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-none;
   }
 
   body {
-    @apply antialiased bg-background text-foreground;
+    @apply min-h-screen bg-background font-sans text-foreground antialiased;
     font-feature-settings: "rlig" 1, "calt" 1;
   }
-  .theme {
-    --font-heading: var(--font-sans);
-    --font-sans: 'Geist Variable', sans-serif;
-  }
-  .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
-  }
-  html {
-    @apply font-sans;
+
+  ::selection {
+    @apply bg-primary/25 text-foreground;
   }
 }
